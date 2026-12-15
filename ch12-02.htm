@@ -2,10 +2,10 @@
 <html>
   <head>
     <meta content="text/html; charset=UTF-8" http-equiv="content-type">
-    <title>ch12-02</title>    
-	<link href="css/style.css" rel="stylesheet" type="text/css" />
-	<link rel="stylesheet" href="thumbnailviewer.css" type="text/css" />
-	<script src="thumbnailviewer.js" type="text/javascript">
+    <title>ch12-02</title>
+    <link href="css/style.css" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="thumbnailviewer.css" type="text/css">
+    <script src="thumbnailviewer.js" type="text/javascript">
 
 /***********************************************
 * Image Thumbnail Viewer Script- © Dynamic Drive (www.dynamicdrive.com)
@@ -14,33 +14,582 @@
 ***********************************************/
 
 </script> </head>
-  
-
-<div class="os1">12.2 工具栏和状态栏</div>
-<br />
-本节介绍主窗口的工具栏和状态栏组件，并为看图示例添加工具栏和状态栏功能代码。
-<br />
-
-<br />
-<div class="os2">12.2.1 工具栏 QToolBar </div>
-<br />
-<br />
-<div class="os2">12.2.2 状态栏 QStatusBar</div>
-<br />
-<br />
-
-
-<br />
-<br />
-<br />
-
-<table style="text-align: left; width: 100%;" border="0" cellpadding="2" cellspacing="2">
-	<tbody>
-	<tr>
-		<td style="width: 40%;"><div style="text-align: center;"><a href="ch12-01.htm"><img class="pic" style="width: 32px; height: 32px;" alt="prev" src="images/pics/prev.png" /></a></div></td>
-		<td style="width: 20%;"><div style="text-align: center;"><a href="contents.htm"><img class="pic" style="width: 32px; height: 32px;" alt="contents" src="images/pics/contents.png" /></a></div></td>
-		<td style="width: 40%;"><div style="text-align: center;"><a href="ch12-03.htm"><img class="pic" style="width: 32px; height: 32px;" alt="next" src="images/pics/next.png" /></a></div></td>
-	</tr>
-</tbody>
-</table>
+  <body>
+    <div class="os1">12.2 工具栏和状态栏</div>
+    <br>
+    本节介绍主窗口的工具栏和状态栏组件，并为看图示例添加工具栏和状态栏功能代码。 <br>
+    <br>
+    <div class="os2">12.2.1 工具栏 QToolBar </div>
+    <br>
+    主窗口程序的菜单栏是唯一的，但可以拥有多个工具栏，每个工具栏实现各类不同的功能。工具栏就是带图标工具按钮（QToolButton）的组合，每个图标按钮对
+    应各自的动作 QAction。动作既可以添加到菜单栏，也可以添加到工具栏，工具栏可以始终显示在界面上，工具栏按钮的操作比菜单项更快捷。使用&nbsp;
+    addAction() 或 insertAction() 函数可以将动作添加到工具栏，并且在功能有区分的动作之间可以添加分隔符，使用&nbsp;
+    addSeparator() 或 insertSeparator() 函数进行分隔符的添加。<br>
+    如果简单的图标按钮不能满足使用需求，还可以添加自定义的部件到工具栏，例如文本编辑涉及到的字体字号（组合框）、页边距大小（浮点数计数器）等功能，可以使用
+    addWidget() 或 insertWidget() 函数添加 QSpinBox、QDoubleSpinBox、QComboBox
+    等部件到工具栏。工具栏的图标按钮点击后触发 actionTriggered() 信号。<br>
+    <center> <img src="images/ch12/qmainwindow.png" alt="qmainwindow"></center>
+    工具栏可以显示固定在主窗口顶部位置（菜单栏下面）显示，也可以在主窗口四周工具栏可以停靠的区域停靠（上图 Toolbars
+    四周区域），或者工具栏浮动起来，不停靠在主窗口，工具栏的显示很灵 活。setMovable()
+    函数控制工具栏是否可以在主窗口工具栏四周可停靠区域之间移动停靠， setAllowedAreas()
+    函数设置可以允许停靠的四周区域，setFloatable() 函数控制工具栏是否可以脱离主窗口悬浮显示。<br>
+    工具栏的尺寸也可以调整，如果工具栏尺寸比较小，不足以显示其包含的所有图标按钮，部分图标按钮被隐藏了，那么工具栏右边出现“&gt;&gt;”扩展按钮，点击
+    扩展按钮可以弹出下拉菜单 显示隐藏的图标按钮。<br>
+    工具栏通常都是主窗口程序使用，也有例外情况：如果工具栏不是 QMainWindow 的子窗口，那么它包含的addWidget()
+    自定义部件会失去弹出功能，例如组合框不会弹出下拉选项，需要继承 QWidgetAction 类，并重载实现
+    QWidgetAction::createWidget() 函数。工具栏在主窗口程序里面使用就没有这个问题，自定义部件可以正常弹出下拉选项。<br>
+    <br>
+    下面我们分块学习 QToolBar 的函数内容。<br>
+    （1）构造函数<br>
+    <div class="code">QToolBar(const QString &amp; title, QWidget * parent = 0)<br>
+      QToolBar(QWidget * parent = 0)<br>
+      ~QToolBar()</div>
+    第一个构造函数带有两个参数：工具栏窗口的标题文本、父窗口指针；第二个构造函数只有父窗口指针参数，第三个是析构函数。<br>
+    工具栏窗口的标题文本也是主窗口右键菜单 createPopupMenu() 里面菜单项的文本，用于控制工具栏的显示或隐藏。<br>
+    <br>
+    （2）访问函数<br>
+    工具栏可以根据内部坐标点，获取该位置的动作对象：<br>
+    <div class="code">QAction *&nbsp;&nbsp; &nbsp;actionAt(const QPoint &amp; p)
+      const<br>
+      QAction *&nbsp;&nbsp;&nbsp; actionAt(int x, int y) const</div>
+    如果 坐标 p 或 (x,y) 位置有动作对象的工具按钮，返回动作对象指针，否则返回 NULL。<br>
+    显示的工具栏按钮图标尺寸可以用下面属性函数设置、读取：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;setIconSize(const QSize &amp;
+      iconSize)&nbsp; //设置图标尺寸<br>
+      QSize&nbsp;&nbsp;&nbsp; iconSize() const&nbsp; //获取图标尺寸</div>
+    工具栏按钮的显示风格也可以设置（也是属性函数）：<br>
+    <div class="code">void&nbsp;&nbsp;
+      &nbsp;setToolButtonStyle(Qt::ToolButtonStyle toolButtonStyle)&nbsp; //设置工具
+      按钮显示风格<br>
+      Qt::ToolButtonStyle&nbsp;&nbsp;&nbsp; toolButtonStyle() const&nbsp;
+      //获取工具按钮显示风格</div>
+    默认的工具按钮显示风格是 Qt::ToolButtonIconOnly，仅显示图标。详细的工具按钮风格如下表所示：<br>
+    <br>
+    <table class="tabel">
+      <tbody>
+        <tr class="d1">
+          <td style="width: 200px;"><b>枚举常量</b></td>
+          <td style="width: 100px;"><b>数值</b></td>
+          <td><b>描述</b></td>
+        </tr>
+        <tr>
+          <td> Qt::ToolButtonIconOnly </td>
+          <td> 0 </td>
+          <td> 仅显示图标 </td>
+        </tr>
+        <tr class="d1">
+          <td> Qt::ToolButtonTextOnly </td>
+          <td> 1 </td>
+          <td> 仅显示文本 </td>
+        </tr>
+        <tr>
+          <td> Qt::ToolButtonTextBesideIcon </td>
+          <td> 2 </td>
+          <td> 文本显示在图标右侧 </td>
+        </tr>
+        <tr class="d1">
+          <td> Qt::ToolButtonTextUnderIcon </td>
+          <td> 3</td>
+          <td> 文本显示在图标下方 </td>
+        </tr>
+        <tr>
+          <td> Qt::ToolButtonFollowStyle </td>
+          <td> 4</td>
+          <td> 跟随 QStyle::StyleHint 风格显示，QApplication::style() 获取 QStyle 风格对象</td>
+        </tr>
+      </tbody>
+    </table>
+    <br>
+    最后一个 Qt::ToolButtonFollowStyle 风格，对于 Unix 系统，该风格从系统桌面环境读取风格内容进行显示，对于其他系
+    统，Qt::ToolButtonFollowStyle 就是仅显示图标。<br>
+    注意对于 addWidget() 添加的自定义部件，工具按钮风格不会生效，只会显示自定义的部件内容。<br>
+    <br>
+    工具栏 QToolBar 和停靠窗口 QDockWidget 都有一个特殊的获取菜单项动作函数：<br>
+    <div class="code">QAction *&nbsp;&nbsp; &nbsp;toggleViewAction() const</div>
+    返回的菜单项动作可以控制工具栏窗口显示或隐藏，就是 createPopupMenu()
+    右键菜单里该工具栏窗口的菜单项条目，是可勾选的，选中就显示该工具栏窗口，取消选中就隐藏该工具栏窗口。<br>
+    <br>
+    （3）添加动作和删除动作函数<br>
+    QToolBar 本级有如下添加动作函数：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;addAction(QAction * action)<br>
+      QAction *&nbsp;&nbsp;&nbsp; addAction(const QString &amp; text)<br>
+      QAction *&nbsp;&nbsp;&nbsp; addAction(const QIcon &amp; icon, const
+      QString &amp; text)<br>
+      QAction *&nbsp;&nbsp;&nbsp; addAction(const QString &amp; text, const
+      QObject * receiver, const char * member)<br>
+      QAction *&nbsp;&nbsp;&nbsp; addAction(const QIcon &amp; icon, const
+      QString &amp; text, const QObject * receiver, const char * member)</div>
+    第一个添加函数根据动作指针添加动作到工具栏的动作列表，可以添加普通动作，也可以添加 QWidgetAction 对象；<br>
+    第二个添加函数根据文本 text 新建一个动作，添加到工具栏动作列表，并返回新动作指针；<br>
+    第三个添加函数根据图标 icon 和文本 text 新建一个动作，添加到工具栏动作列表，并返回新动作指针；<br>
+    第四、第五个添加函数多了动作触发信号 triggered() 的接收对象和关联槽函数的参数，在构建和添加新动作的同时，进行信号和槽函数的关联。<br>
+    如果希望在指定动作前面插入一个新动作，使用基类函数实现：<br>
+    <div class="code">void QWidget::​insertAction(QAction * before, QAction *
+      action)</div>
+    ​insertAction() 函数在 before 动作之前插入新动作，如果 before 指针为空， action 动作就添加到动作列表末尾。<br>
+    <br>
+    对于一个工具栏内的多个动作工具按钮，如果希望有分隔符做简单的功能区分，使用下面函数添加：<br>
+    <div class="code">QAction *&nbsp;&nbsp; &nbsp;addSeparator()<br>
+      QAction *&nbsp;&nbsp;&nbsp; insertSeparator(QAction * before)</div>
+    addSeparator() 是在现有动作列表末尾添加一个分隔符；insertSeparator() 是在 before 动作之前插入一个分隔符。<br>
+    <br>
+    对于自定义部件动作，工具栏提供了如下快捷函数进行添加：<br>
+    <div class="code">QAction *&nbsp;&nbsp; &nbsp;addWidget(QWidget * widget)<br>
+      QAction *&nbsp;&nbsp;&nbsp; insertWidget(QAction * before, QWidget *
+      widget)</div>
+    addWidget() 根据 widget 部件新建 QWidgetAction 自定义部件对象，添加到工具栏，并返回新建的动作对象指针；<br>
+    insertWidget() 功能类似，就是把新建自定义动作对象插入到 before 动作之前。<br>
+    如果希望根据自定义部件的动作指针获取该动作里面关联的部件，使用下面函数：<br>
+    <div class="code">QWidget *&nbsp;&nbsp; &nbsp;widgetForAction(QAction *
+      action) const</div>
+    如果参数里的 action 不是自定义部件的动作指针，那么返回该动作的工具按钮 QToolButton 指针。<br>
+    <br>
+    获取工具栏所有动作的列表，使用如下基类函数：<br>
+    <div class="code">QList&lt;QAction *&gt; QWidget::​actions() const</div>
+    删除单个动作，使用如下基类函数：<br>
+    <div class="code">void QWidget::​removeAction(QAction * action)</div>
+    清空工具栏所有动作，可以用本级的清除函数：<br>
+    <div class="code">void QToolBar::​clear()</div>
+    <br>
+    （4）停靠区域设置和浮动设置<br>
+    工具栏在主窗口四周都有预留的停靠区域，通过下面属性函数可以设置允许的停靠区域：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;setAllowedAreas(Qt::ToolBarAreas
+      areas)&nbsp;&nbsp; //设置可停靠区域<br>
+      Qt::ToolBarAreas&nbsp;&nbsp;&nbsp; allowedAreas() const&nbsp; //获取可停靠区域</div>
+    Qt::ToolBarAreas 枚举类型如下表所示，工具栏默认可以停靠所有四周位置 Qt::AllToolBarAreas。<br>
+    <br>
+    <table class="tabel">
+      <tbody>
+        <tr class="d1">
+          <td style="width: 200px;"><b>枚举常量</b></td>
+          <td style="width: 100px;"><b>数值</b></td>
+          <td><b>描述</b></td>
+        </tr>
+        <tr>
+          <td> Qt::LeftToolBarArea </td>
+          <td> 0x1 </td>
+          <td> 左侧停靠区域 </td>
+        </tr>
+        <tr class="d1">
+          <td> Qt::RightToolBarArea </td>
+          <td> 0x2</td>
+          <td> 右侧停靠区域 </td>
+        </tr>
+        <tr>
+          <td> Qt::TopToolBarArea </td>
+          <td> 0x4 </td>
+          <td> 顶部停靠区域 </td>
+        </tr>
+        <tr class="d1">
+          <td> Qt::BottomToolBarArea </td>
+          <td> 0x8</td>
+          <td> 底部停靠区域 </td>
+        </tr>
+        <tr>
+          <td> Qt::AllToolBarAreas </td>
+          <td> ToolBarArea_Mask </td>
+          <td> 全部的停靠区域 </td>
+        </tr>
+        <tr class="d1">
+          <td> Qt::NoToolBarArea </td>
+          <td> 0 </td>
+          <td> 不允许停靠 </td>
+        </tr>
+      </tbody>
+    </table>
+    <br>
+    多个枚举标志位可以用位或 | 运算符结合使用，上表的比特位设置为 1，对应停靠位置就是启用。<br>
+    ToolBarArea_Mask 取值是 0xf ，AllToolBarAreas 也是一样，就代表启用所有停靠位置。<br>
+    如果希望单独判断某个区域是否可以停靠，使用下面函数：<br>
+    <div class="code">bool&nbsp;&nbsp; &nbsp;isAreaAllowed(Qt::ToolBarArea area)
+      const</div>
+    返回值为 true 就是参数指定区域可以停靠，否则不允许停靠。<br>
+    <br>
+    可以用下面属性函数控制工具栏是否能够在四周停靠区域之间移动：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;setMovable(bool movable)&nbsp;
+      //设置工具栏可以在四周停靠区域移动或不能移动<br>
+      bool&nbsp;&nbsp;&nbsp; isMovable() const //获取工具栏是否能在四周停靠区域移动</div>
+    默认 movable 属性值&nbsp; isMovable() 是 true，都是可移动的。注意 movable
+    属性值的两个函数只对主窗口程序里的工具栏生效，其他窗口里的工具栏没意义。<br>
+    <br>
+    工具栏有两个关于悬浮的属性，floatable 属性控制工具栏是否能够脱离停靠区域进行悬浮，floating
+    属性判断工具栏窗口是够正在悬浮状态，两个属性对应函数如下：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;setFloatable(bool floatable) //设置工具
+      栏是否可以脱离停靠区域进行悬浮<br>
+      bool&nbsp;&nbsp;&nbsp; isFloatable() const&nbsp; //判断工具栏是否可以悬浮<br>
+      bool&nbsp;&nbsp;&nbsp; isFloating() const&nbsp; //判断工具栏是否正常悬浮，悬浮时工具栏属于独立窗口</div>
+    floating 属性只有读取函数，实际的悬浮操作是用户点击操作，没有提供函数设置。<br>
+    工具栏还有一个关于内部工具按钮显示排布方向的属性 orientation，函数如下：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;setOrientation(Qt::Orientation
+      orientation)<br>
+      Qt::Orientation&nbsp;&nbsp;&nbsp; orientation() const</div>
+    Qt::Orientation 默认有两个枚举值，0x1 对应 Qt::Horizontal 水平排布，0x2 对应
+    Qt::Vertical&nbsp;&nbsp;&nbsp; 0x2 垂直排布。工具栏属性 orientation 默认是 Qt::Horizontal
+    水平排布，<b>注意这个 orientation
+      属性函数不要在主窗口的工具栏里面设置显示方向，主窗口自动管理下属工具栏按钮的显示方向，顶部和底部是水平排布工具栏按钮，左侧和右侧是垂直排布工具栏按钮</b>。<br>
+    主窗口里的工具栏，可以用 QMainWindow::addToolBar() 或 QMainWindow::insertToolBar()
+    函数里的参数指定工具栏停靠位置，停靠位置决定工具栏按钮是水平还是垂直排布。<br>
+    对于非主窗口的工具栏， setOrientation() 可以设置工具栏的水平或垂直排布方式，主窗口不要用这个函数设置工具栏显示排布方式。<br>
+    <br>
+    （5）信号和槽函数<br>
+    工具栏本级有 2 个槽函数，是 iconSize 属性和 toolButtonStyle 属性的设置函数，前面介绍过：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;setIconSize(const QSize &amp;
+      iconSize)&nbsp; //设置图标尺寸<br>
+      void&nbsp;&nbsp;&nbsp; setToolButtonStyle(Qt::ToolButtonStyle
+      toolButtonStyle) //设置工具按钮显示风格</div>
+    工具栏本级信号如下介绍，动作工具按钮点击后触发信号为：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;actionTriggered(QAction *
+      action)&nbsp; //点击触发信号，参数是被点击的动作对象指针</div>
+    注意 actionTriggered() 并不限定是工具栏按钮点击触发的，如果动作添加到菜单、有设置快捷键
+    shortcut，那么对应菜单项点击、快捷键按下都会触发 actionTriggered()
+    信号。同一个动作在菜单项、工具栏、快捷键任意一种方式触发时，都是同步显示并触发。比如有可选中状态的动作，点击菜单项、工具栏、快捷键任何一种方式，都会改变动作的选
+    中状态，并在菜单和工具栏同步显示是否选中的状态。<br>
+    工具栏的显示或隐藏会触发如下信号：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;visibilityChanged(bool visible)</div>
+    参数 visible 就是新的显示或隐藏状态。<br>
+    工具栏还有如下由属性设置变动触发的信号：<br>
+    <div class="code">void&nbsp;&nbsp;
+      &nbsp;allowedAreasChanged(Qt::ToolBarAreas allowedAreas) //允许停靠区域
+      allowedAreas 属性变动信号<br>
+      void&nbsp;&nbsp;&nbsp; iconSizeChanged(const QSize &amp; iconSize) //图标尺寸
+      iconSize 属性变动信号<br>
+      void&nbsp;&nbsp;&nbsp; movableChanged(bool movable) //能否移动 movable 属性变动信号<br>
+      void&nbsp;&nbsp;&nbsp; orientationChanged(Qt::Orientation orientation)
+      //工具按钮显示排布 orientation 属性变动信号<br>
+      void&nbsp;&nbsp;&nbsp; toolButtonStyleChanged(Qt::ToolButtonStyle
+      toolButtonStyle) //工具按钮显示风格 toolButtonStyle 属性变动信号<br>
+      void&nbsp;&nbsp;&nbsp; topLevelChanged(bool topLevel) //悬浮状态 floating
+      属性变动信号</div>
+    这些属性读写函数前面介绍过，属性变动信号不再赘述。<br>
+    注意悬浮状态 floating 属性没有提供写操作的函数，但是工具栏变为悬浮窗口时（用户操作工具栏悬浮），会触发
+    topLevelChanged(true) 信号，如果重新停靠主窗口内部区域，触发信号参数就是 false。<br>
+    工具栏还有一些保护类型成员函数，使用较少，这里不再介绍。<br>
+    <br>
+    下面我们学习与工具栏配套的 QToolButton 工具按钮类的内容。<br>
+    QToolButton 一般都是在 QToolBar 工具栏里面使用，可以提供对动作的快速访问，比菜单项的点击更加快捷。通常都是
+    QToolBar::addAction() 自动根据&nbsp; QAction 对象创建工具按钮，并添加到工具栏，一般不需要自己手动创建工具按钮对象。<br>
+    QToolButton 构造函数、析构函数如下：<br>
+    <div class="code">QToolButton(QWidget * parent = 0)<br>
+      ~QToolButton()</div>
+    构造函数比较简单，就一个参数为父窗口或父控件指针。<br>
+    工具栏添加动作时会自动创建工具按钮，不是手动创建的，因此需要根据工具栏里的动作获取其工具按钮，示例如下：<br>
+    <div class="code">&nbsp;&nbsp;&nbsp; QWidget *pActWid =
+      ui-&gt;mainToolBar-&gt;widgetForAction(ui-&gt;actionOpen);<br>
+      &nbsp;&nbsp;&nbsp; QToolButton *pToolButton = qobject_cast&lt;QToolButton
+      *&gt;(pActWid);</div>
+    widgetForAction() 返回的是 QWidget * 基类指针，用 qobject_cast&lt;QToolButton *&gt;()
+    把它转为需要的工具按钮指针。<br>
+    <br>
+    QToolButton 支持 auto-raise 模式，即鼠标悬停在工具按钮上面时，该按钮自动绘制 3D
+    边框，看起来是自动抬起的效果，以凸显该按钮，工具按钮默认开启 auto-raise 模式，使用下面 autoRaise 属性函数可以修改这个特性：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;setAutoRaise(bool enable)&nbsp;
+      //设置自动抬起模式，true 就是生效，false 失效<br>
+      bool&nbsp;&nbsp;&nbsp; autoRaise() const&nbsp; //获取自动抬起模式是否生效</div>
+    工具按钮使用的图标就是对应动作的图标，在工具栏里面自动设置并显示。按钮的外观风格和图标尺寸使用下面函数：<br>
+    <div class="code">void&nbsp;&nbsp;
+      &nbsp;setToolButtonStyle(Qt::ToolButtonStyle style)&nbsp; //设置按钮显示风格<br>
+      Qt::ToolButtonStyle&nbsp;&nbsp;&nbsp; toolButtonStyle() const&nbsp;
+      //获取按钮显示风格<br>
+      void&nbsp;&nbsp;&nbsp; setIconSize(const QSize &amp; size)&nbsp;&nbsp;
+      //设置图标尺寸<br>
+      QSize&nbsp;&nbsp;&nbsp; iconSize() const&nbsp; //获取图标尺寸</div>
+    对于主窗口程序工具栏里的工具按钮，由主窗口函数 QMainWindow::setToolButtonStyle() 和
+    QMainWindow::setIconSize()) 统一设置按钮显示风格和图标尺寸，而不会单独定制每个工具按钮。<br>
+    工具按钮有一个 arrowType 属性，这个属性决定按钮是否显示一个箭头图标代替原有的正常图标，默认都是无箭头模式
+    Qt::NoArrow，无箭头模式是正常地显示按钮图标。arrowType 属性函数如下：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;setArrowType(Qt::ArrowType
+      type)&nbsp; //设置箭头图标显示模式<br>
+      Qt::ArrowType&nbsp;&nbsp;&nbsp; arrowType() const //获取箭头显示模式</div>
+    Qt::ArrowType 有如下几种：<br>
+    <br>
+    <table class="tabel">
+      <tbody>
+        <tr class="d1">
+          <td style="width: 200px;"><b>枚举常量</b></td>
+          <td style="width: 100px;"><b>数值</b></td>
+          <td><b>描述</b></td>
+        </tr>
+        <tr>
+          <td> Qt::NoArrow </td>
+          <td> 0 </td>
+          <td> 不用箭头 </td>
+        </tr>
+        <tr class="d1">
+          <td> Qt::UpArrow </td>
+          <td> 1 </td>
+          <td> 向上箭头 </td>
+        </tr>
+        <tr>
+          <td> Qt::DownArrow </td>
+          <td> 2 </td>
+          <td> 向下箭头 </td>
+        </tr>
+        <tr class="d1">
+          <td> Qt::LeftArrow </td>
+          <td> 3 </td>
+          <td> 向左箭头 </td>
+        </tr>
+        <tr>
+          <td> Qt::RightArrow </td>
+          <td> 4 </td>
+          <td> 向右箭头 </td>
+        </tr>
+      </tbody>
+    </table>
+    <br>
+    比如 pToolButton-&gt;setArrowType(Qt::RightArrow)&nbsp; 显示效果就是用
+    向右箭头取代原本的工具按钮图标显示：<br>
+    <center> <img src="images/ch12/ch12-02-03.png" alt="RightArrow"></center>
+    Open 按钮本来是彩色图标，设置为向右箭头后，原本的彩色图标替换为黑色的向右箭头图标。<br>
+    工具按钮还可以设置弹出菜单，使用下面函数为工具按钮设置菜单：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;setMenu(QMenu * menu)&nbsp;
+      //设置工具按钮的弹出菜单<br>
+      QMenu *&nbsp;&nbsp;&nbsp; menu() const&nbsp; //获取工具按钮的弹出菜单<br>
+      void&nbsp;&nbsp;&nbsp; showMenu()&nbsp; //槽函数，主动弹出工具按钮的菜单</div>
+    弹出菜单有多种显示模式，通过 popupMode 属性函数控制：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;setPopupMode(ToolButtonPopupMode
+      mode)&nbsp; //设置工具按钮菜单弹出模式<br>
+      ToolButtonPopupMode&nbsp;&nbsp;&nbsp; popupMode() const //获取工具按钮菜单弹出模式</div>
+    ToolButtonPopupMode 有如下几种：<br>
+    <br>
+    <table class="tabel">
+      <tbody>
+        <tr class="d1">
+          <td style="width: 200px;"><b>枚举常量</b></td>
+          <td style="width: 100px;"><b>数值</b></td>
+          <td><b>描述</b></td>
+        </tr>
+        <tr>
+          <td> QToolButton::DelayedPopup </td>
+          <td> 0 </td>
+          <td> 延时弹出，鼠标在工具按钮按下并保持按下一段时间，弹出菜单， 具体延时的时间根据系统平台风格
+            QStyle::SH_ToolButton_PopupDelay 毫秒数确定。
+            典型应用是网页浏览器的后退按钮，长时间按下后退按钮，选择之前浏览的多个网页菜单，
+            选择某个网页进行后退。如果用户短时间点击后退按钮并立即松开， 就后退到上一个页面；如果用户长按后退按钮，就从弹出菜单选择网页后退。
+            短时点击会触发按钮本身的 triggered() 信号，长按该按钮就弹出菜单。 </td>
+        </tr>
+        <tr class="d1">
+          <td> QToolButton::MenuButtonPopup </td>
+          <td> 1 </td>
+          <td> 附带箭头按钮弹出，这种模式工具按钮右侧显示一个小的向下三角形箭头，点击箭头弹出菜单。相当于工具按钮分裂为两部分，左侧大部区域是正常
+            图标按钮，点击触发 triggered()信号；点击右侧小箭头图标，则弹出菜单。 </td>
+        </tr>
+        <tr>
+          <td> QToolButton::InstantPopup </td>
+          <td> 2 </td>
+          <td> 立即弹出，点击工具按钮后立即弹出菜单，按钮自身的triggered()信号不再触发，只有弹出菜单的效果。&nbsp; </td>
+        </tr>
+      </tbody>
+    </table>
+    <br>
+    工具按钮菜单默认是 DelayedPopup ，默认延时一般是 600 ms，按下延迟达到 600 ms后弹出菜单。<br>
+    工具按钮可以设置默认动作：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;setDefaultAction(QAction *
+      action)&nbsp; //设置默认动作<br>
+      QAction *&nbsp;&nbsp;&nbsp; defaultAction() const&nbsp; //获取默认动作</div>
+    默认动作就是工具按钮绑定的动作，从默认动作获取工具按钮的文本、图标、工具提示、状态提示信息等。点击工具按钮就触发绑定默认动作的信号。工具按钮点击除了触发
+    默认动作的 triggered() 信号，同时触发工具按钮自身的信号：<br>
+    <div class="code">void QToolButton::​triggered(QAction * action)</div>
+    如果工具按钮设置了菜单，其菜单项点击后也会触发工具按钮的 ​triggered() 信号，参数就是点击的菜单项动作。<br>
+    <br>
+    QToolButton 内容介绍到这，下面我们补充学习一下 QWidgetAction 类，工具栏也经常见到自定义控件动作。<br>
+    QWidgetAction 类扩展了普通动作类 QAction 的功能，可以将自定义部件添加到工具栏里面。普通动作在工具栏里显示为
+    QToolButton 按钮对象，而自定义部件动作显示的就是自定义部件。<br>
+    QToolBar::​insertWidget() 和 QToolBar::​addWidget() 就是自动根据参数里的部件创建
+    QWidgetAction 对象，并添加到工具栏。<br>
+    QWidgetAction 类构造函数比较简单：<br>
+    <div class="code">QWidgetAction(QObject * parent)<br>
+      virtual&nbsp;&nbsp; &nbsp;~QWidgetAction()</div>
+    QWidgetAction 构造函数只有父节点对象的指针作为参数。<br>
+    如果是简单的单一控件，如一个组合框控件，作为自定义部件动作，那么使用下面函数：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;setDefaultWidget(QWidget *
+      widget)&nbsp; //设置默认部件<br>
+      QWidget *&nbsp;&nbsp;&nbsp; defaultWidget() const&nbsp; //获取默认部件</div>
+    新建一个自定义部件动作对象，然后设置默认部件，再把动作添加到工具栏或菜单，就实现了自定义部件动作的添加。当然，对于工具栏，更方便的是使用
+    QToolBar::​insertWidget() 和 QToolBar::​addWidget()
+    实现自定义部件动作添加。如果要给菜单添加自定义部件动作，那么就得新建部件动作添加到菜单。<br>
+    注意默认部件的归属权会移交给 QWidgetAction&nbsp; 对象，由 QWidgetAction&nbsp; 对象掌控。<br>
+    <b>setDefaultWidget()
+      设置的默认部件仅有一个部件，将该部件动作添加给动作容器（工具栏、菜单）时，单一的默认部件只能移交给唯一的父容器进行显示，不能添加给多个父级容器。</b>例
+    如：<br>
+    <div class="code">&nbsp;&nbsp;&nbsp; m_pComboBox = new QComboBox();<br>
+      &nbsp;&nbsp;&nbsp; m_pComboBox-&gt;addItem("C1");<br>
+      &nbsp;&nbsp;&nbsp; m_pComboBox-&gt;addItem("C2");<br>
+      &nbsp;&nbsp;&nbsp; m_pWidAct = new QWidgetAction(this);<br>
+      &nbsp;&nbsp;&nbsp; m_pWidAct-&gt;setDefaultWidget(m_pComboBox);<br>
+      <br>
+      &nbsp;&nbsp;&nbsp; ui-&gt;menuSet-&gt;addAction(m_pWidAct);&nbsp; //第一次添加<br>
+      &nbsp;&nbsp;&nbsp; ui-&gt;mainToolBar-&gt;addAction(m_pWidAct);&nbsp;
+      //第二次添加，对于单一默认部件的部件动作，第二次添加无效</div>
+    上面代码将 m_pWidAct 第一次添加给 ui-&gt;menuSet 菜单，第二次添加给
+    ui-&gt;mainToolBar，部件动作仅有一个默认部件，只能给第一次添加的父容器显示，该部件动作显示到菜单之后，工具栏无法完成第二次添加，工具栏
+    会多一个空白的无效按钮。<br>
+    <br>
+    QWidgetAction 还有两个公开函数，专门由动作的父级容器调用，其他情况不使用：<br>
+    <div class="code">QWidget *&nbsp;&nbsp; &nbsp;requestWidget(QWidget *
+      parent)&nbsp; //工具栏或菜单调用该函数，参数 parent 就是工具栏或菜单，请求可视化表示该动作的自定义部件<br>
+      void&nbsp;&nbsp;&nbsp; releaseWidget(QWidget * widget)
+      //工具栏或菜单调用该函数，释放参数里的&nbsp; widget 部件</div>
+    requestWidget() 和 releaseWidget() 都是由动作的容器控件（如 QToolBar、QMenu）调用的接口，
+    requestWidget() 核心用途是请求一个用于可视化表示该动作的自定义部件，releaseWidget() 是在容器控件（如
+    QToolBar、QMenu ）删除自定义部件对象时调用，释放部件内存空间。<br>
+    QWidgetAction 还有可重载的保护函数，用于派生类定制更为丰富部件功能：<br>
+    <div class="code">virtual QWidget *&nbsp;&nbsp; &nbsp;createWidget(QWidget *
+      parent)&nbsp; //保护函数，重载以实现创建一个自定义部件<br>
+      QList&lt;QWidget *&gt;&nbsp;&nbsp; &nbsp;createdWidgets() const&nbsp;
+      //保护函数，获取目前创建好的自定义部件列表<br>
+      virtual void&nbsp;&nbsp; &nbsp;deleteWidget(QWidget * widget) //删除指定部件</div>
+    前面 setDefaultWidget() 设置的默认部件只能添加给一个父级容器，如果希望多个工具栏、菜单都显示自定义部件动作，就需要重载
+    createWidget() ，在函数里每次都新建部件返回。如果将重载了 createWidget()
+    函数的自定义部件对象添加给多个父级容器，那么每次添加给父级容器时，父级容器调用 requestWidget()
+    函数请求一个新的自定义部件，这个自定义部件由 createWidget() 创建。相当于一个 QWidgetAction 对象同时管理多个
+    createWidget() 创建的部件，每个部件分别添加给不同的父级容器。<br>
+    一般情况下，我们使用 setDefaultWidget() 设置简单自定义部件动作即可，仅在一个工具栏显示自定义部件，不需要复杂派生类和重载函数。<br>
+    <br>
+    <div class="os2">12.2.2 状态栏 QStatusBar</div>
+    <br>
+    主窗口程序底部可以设置状态栏，显示当前操作、文件等状态信息，状态栏也是唯一的。<br>
+    状态栏的信息指示可以分为三类：<br>
+    ①临时信息，这是状态栏最主要的功能，用于解释工具按钮提示文本、菜单条目信息等。<br>
+    ②正常信息，覆盖状态栏左边部分，可能因为临时信息的显示而被隐藏，例如文本编辑器中用于显示页码、行号、选中字数等信息。<br>
+    ③永久信息，从不会隐藏，显示在状态栏右边部分，用于显示重要的模式信息，例如文本编辑中 Caps Lock 大小写状态指示。<br>
+    程序员可以自由选择这三种信息进行显示。<br>
+    通常 QMainWindow 会使用到状态栏功能，通过 QMainWindow::statusBar()
+    获取主窗口程序的状态栏（如果没有状态栏就自动创建并返回），如果要设置新的状态栏，使用QMainWindow::setStatusBar() 函数。<br>
+    显示临时信息，使用状态栏 showMessage(text) 槽函数，清空临时信息，使用 clearMessage()&nbsp; 槽函数，也可以在
+    showMessage(text, ms) 槽函数指定显示存在的毫秒数时间，超时了就自动删除临时信息。多次调用 showMessage()
+    函数时，前面设置的临时信息自动清除，只保存最新的一条临时信息。currentMessage() 获取当前的临时信息。临时信息变化时触发信号
+    messageChanged() 。<br>
+    正常信息和永久信息通过创建新的小型控件实现显示（QLabel、QProgressBar 或 QToolButton 等），使用 addWidget()
+    函数添加正常信息控件到状态栏，使用 addPermanentWidget() 函数添加永久信息控件到状态栏，使用 removeWidget()
+    删除之前添加的控件。<br>
+    默认情况下，QStatusBar 状态栏提供了一个 QSizeGrip
+    尺寸手柄，显示在右下角，尺寸手柄就是三角形点阵图标的手柄，鼠标左键在尺寸手柄附近按下后拖动，用于调整窗口的尺寸。尺寸手柄如下图右下角三角形点阵图标所示：<br>
+    <center> <img src="images/ch12/qsizegrip.png" alt="QSizeGrip"></center>
+    状态栏的 QSizeGrip 默认是启用的， setSizeGripEnabled(bool) 可以控制启用或禁用该尺寸手柄。<br>
+    QDialog 对话框也有一样的 setSizeGripEnabled(bool) 函数，不过对话框默认不调整尺寸，所以对话框的尺寸手柄默认是禁用的。<br>
+    下面我们分块学习状态栏的功能函数。<br>
+    （1）构造函数<br>
+    <div class="code">QStatusBar(QWidget * parent = 0)<br>
+      virtual&nbsp;&nbsp;&nbsp; ~QStatusBar()</div>
+    构造函数参数是父窗口指针，默认为空。<br>
+    <br>
+    （2）临时信息函数<br>
+    临时信息使用槽函数来设置，槽函数如下：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;clearMessage()&nbsp; //清空临时信息<br>
+      void&nbsp;&nbsp;&nbsp; showMessage(const QString &amp; message, int
+      timeout = 0) //显示临时信息</div>
+    clearMessage() 清空临时信息，showMessage() 显示临时信息，参数 timeout
+    是显示超时的毫秒数，超时了自动清空临时信息。如果 timeout 参数为 0，那么临时信息就保存到下次显示或清除临时信息的时刻。注意 timeout 为
+    0 时不是代表显示永久信息，临时信息总会被下次临时信息显示清空，或者显示工具按钮、菜单项的状态提示信息时清空上次的临时信息。showMessage()
+    函数显示的总是临时信息，不会是永久的。<br>
+    获取当前临时信息，使用下面普通成员函数：<br>
+    <div class="code">QString&nbsp;&nbsp; &nbsp;currentMessage() const</div>
+    当前临时信息变动时，触发如下信号：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;messageChanged(const QString &amp;
+      message)</div>
+    状态栏本级就只有关于临时信息的两个槽函数和一个信号，其他槽函数、信号从基类继承。<br>
+    <br>
+    （3）正常信息函数<br>
+    正常信息通过创建新的小型显示控件，添加到状态栏实现：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;addWidget(QWidget * widget, int
+      stretch = 0)<br>
+      int&nbsp;&nbsp;&nbsp; insertWidget(int index, QWidget * widget, int
+      stretch = 0)</div>
+    addWidget() 是添加正常信息显示控件，insertWidget() 是在序号 index 位置插入正常信息显示控件，如果 index
+    超出有效序号范围，新控件添加到现有正常显示信息控件的末尾，insertWidget() 返回值是准确的控件位置序号。stretch 参数一般为
+    0，代表状态栏自动分配最小的空间给该显示控件。如果状态栏多个显示控件设置了 stretch 参数，就按照各自比例分配显示空间。<br>
+    正常信息显示控件位于状态栏最左边，与临时信息显示区域是重叠的，临时信息的显示可能遮盖掉正常信息显示控件。<br>
+    <br>
+    （4）永久信息函数<br>
+    永久信息也是通过创建新的小型显示控件，添加到状态栏：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;addPermanentWidget(QWidget *
+      widget, int stretch = 0)<br>
+      int&nbsp;&nbsp;&nbsp; insertPermanentWidget(int index, QWidget * widget,
+      int stretch = 0)</div>
+    addPermanentWidget() 添加永久信息显示控件到状态栏末尾，insertPermanentWidget()
+    函数是将永久信息显示控件插入到序号 index 位置。stretch 参数为 0 时，状态栏为该控件分配最小化的显示空间；如果 stretch 参数不为
+    0，状态栏根据各个显示控件的伸缩因子数值比例分配显示空间。<br>
+    永久信息显示控件位于状态栏最右边，不会被临时信息的显示遮盖。<br>
+    删除正常信息显示控件、永久信息显示控件，都是用一样的删除函数：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;removeWidget(QWidget * widget)</div>
+    removeWidget() 不是释放 widget 控件内存，只是隐藏显示，如果希望再次显示该控件，通过addWidget() 和 show()
+    两个函数一起调用实现显示。<br>
+    <br>
+    状态栏的正常信息控件、永久信息控件是统一编号的，属于同一个列表，并且正常信息控件总是占据低数值序号，永久信息控件序号总是占据高数值序号，先排所有的正常信
+    息控件，然后再排永久信息控件。例如下面代码：<br>
+    <div class="code">&nbsp;&nbsp;&nbsp; m_pLabelA = new QLabel("NormalA");<br>
+      &nbsp;&nbsp;&nbsp; m_pLabelB = new QLabel("NormalB");<br>
+      &nbsp;&nbsp;&nbsp; m_pLabelC = new QLabel("PermanentC");<br>
+      &nbsp;&nbsp;&nbsp; m_pLabelD = new QLabel("PermanentD");<br>
+      <br>
+      &nbsp;&nbsp;&nbsp; ui-&gt;statusBar-&gt;addWidget(m_pLabelA);<br>
+      &nbsp;&nbsp;&nbsp; int iB = ui-&gt;statusBar-&gt;insertWidget(0,
+      m_pLabelB);<br>
+      <br>
+      &nbsp;&nbsp;&nbsp; ui-&gt;statusBar-&gt;addPermanentWidget(m_pLabelC);<br>
+      &nbsp;&nbsp;&nbsp; int iD =&nbsp;
+      ui-&gt;statusBar-&gt;insertPermanentWidget(0, m_pLabelD);<br>
+      &nbsp;&nbsp;&nbsp; qDebug()&lt;&lt;iB&lt;&lt;"\t"&lt;&lt;iD;</div>
+    输出结果是：<br>
+    <div class="output">QStatusBar::insertPermanentWidget: Index out of range
+      (0), appending widget<br>
+      0 &nbsp;&nbsp; &nbsp; 3</div>
+    状态栏显示为：<br>
+    <center> <img src="images/ch12/ch12-02-01.png" alt="statusBar"></center>
+    显示看到的顺序，就是控件在状态栏内的序号：<br>
+    0：NormalB<br>
+    1：NormalA<br>
+    2：PermanentC<br>
+    3：PermanentD<br>
+    上面代码先添加正常信息控件 m_pLabelA，此时 m_pLabelA 序号为 0；<br>
+    然后插入 m_pLabelB 到序号 0 位置，此时 m_pLabelB 为 0，m_pLabelA 为 1；<br>
+    然后添加永久信息控件 m_pLabelC，永久信息控件总是在正常信息控件序号后面，此时 m_pLabelB 为 0，m_pLabelA 为
+    1，m_pLabelC 序号为 2；<br>
+    最后插入永久信息控件 m_pLabelD，注意低数值序号 0 和 1 都是正常信息控件占据，永久信息控件必须大于等于 2，参数里的 0
+    序号非法，因此自动追加到末尾，m_pLabelD 序号为 3。<br>
+    最终的排序就是 m_pLabelB 为 0，m_pLabelA 为 1，m_pLabelC 为 2；m_pLabelD 为 3。<br>
+    <br>
+    （5）尺寸手柄 sizeGripEnabled 属性<br>
+    状态栏默认带有尺寸手柄，就是上图“PermanentD”右边的三角形点阵图标。<br>
+    是否启用尺寸手柄通过 sizeGripEnabled 属性控制：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;setSizeGripEnabled(bool)&nbsp;
+      //设置是否启用尺寸手柄<br>
+      bool&nbsp;&nbsp;&nbsp; isSizeGripEnabled() const&nbsp; //获取是否启用了尺寸手柄</div>
+    状态栏默认启用尺寸手柄，isSizeGripEnabled()&nbsp; 为 true。<br>
+    状态栏还有其他保护类型成员函数，较少用到，这里不介绍了。<br>
+    <br>
+    （6）设置菜单项动作或工具栏按钮自动显示状态信息到状态栏<br>
+    主窗口程序的菜单项、工具栏按钮都是动作对象，在 QtCreator 界面编辑器里的属性编辑框，设置动作对象的 statusTip
+    文本，程序运行时，鼠标指向菜单项或工具按钮动作，就会在状态同步显示动作的statusTip 文本，这个由主窗口程序自动控制状态栏显示，我们只需要设置
+    statusTip 文本。<br>
+    例如我们设置 actionOpen 的 statusTip 文本为“Open image file”，当鼠标指向菜单项时，状态栏自动显示临时信息：<br>
+    <center> <img src="images/ch12/ch12-02-02.png" alt="的statusTip"></center>
+    使用动作对象的函数 setStatusTip(const QString &amp;
+    statusTip)，也可以设置状态提示信息，显示到状态栏临时信息。<br>
+    主窗口里所有的子控件都可以设置状态提示信息，使用 QWidget::setStatusTip() 函数设置状态提示文本即可。<br>
+    主窗口弹出的独立子窗口里，其内部控件状态提示文本不会显示到主窗口状态栏，默认忽略。<br>
+    实时应用中，主窗口状态栏正常信息和临时信息可能是交替显示的，需要显示临时信息时，临时信息覆盖掉正常信息控件，不需要显示临时信息了，正常信息控件自动恢复显
+    示。<br>
+    <br>
+    <br>
+    <table style="text-align: left; width: 100%;" border="0" cellpadding="2" cellspacing="2">
+      <tbody>
+        <tr>
+          <td style="width: 40%;">
+            <div style="text-align: center;"><a href="ch12-01.htm"><img class="pic"
+                  style="width: 32px; height: 32px;" alt="prev" src="images/pics/prev.png"></a></div>
+          </td>
+          <td style="width: 20%;">
+            <div style="text-align: center;"><a href="contents.htm"><img class="pic"
+                  style="width: 32px; height: 32px;" alt="contents" src="images/pics/contents.png"></a></div>
+          </td>
+          <td style="width: 40%;">
+            <div style="text-align: center;"><a href="ch12-03.htm"><img class="pic"
+                  style="width: 32px; height: 32px;" alt="next" src="images/pics/next.png"></a></div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
 </html>

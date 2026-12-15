@@ -81,10 +81,13 @@
       QToolBar *&nbsp;&nbsp;&nbsp; addToolBar(const QString &amp; title)<br>
       void&nbsp;&nbsp;&nbsp; insertToolBar(QToolBar * before, QToolBar *
       toolbar)</div>
-    第一个添加函数，是在指定工具栏停靠区域，添加一个工具栏 toolbar。<br>
+    第一个添加函数，是在指定工具栏停靠区域，添加一个工具栏
+    toolbar。对于顶部和底部停靠区域，工具栏按钮自动水平排布；对于左侧和右侧停靠区域，工具栏按钮自动垂直排布。<br>
     第二个添加函数，等同于 addToolBar(Qt::TopToolBarArea, toolbar)，就是在顶部停靠区域添加工具栏。<br>
     第三个添加函数，创建一个标题为 title 新的工具栏，添加到顶部停靠区域，返回值就是新的工具栏对象指针。<br>
-    第四个插入工具栏函数，就是在 before 工具栏前面插入新工具栏 toolbar。<br>
+    第四个插入工具栏函数，就是在 before 工具栏前面插入新工具栏 toolbar。注意新插入的工具栏内按钮排布方向与 before
+    工具栏按钮排布方向一致，例如在顶部工具栏 before 插入新工具栏，工具栏按钮水平排布；如果 before
+    是左侧工具栏，那么新工具栏按钮就是垂直排布。<br>
     工具栏停靠区域主要有如下几种：<br>
     <br>
     <table class="tabel">
@@ -97,7 +100,7 @@
         <tr>
           <td> Qt::LeftToolBarArea </td>
           <td> 0x1 </td>
-          <td> 左侧工具栏区域 </td>
+          <td style="height: 16.8px;"> 左侧工具栏区域 </td>
         </tr>
         <tr class="d1">
           <td> Qt::RightToolBarArea </td>
@@ -906,7 +909,7 @@
     函数。<br>
     <br>
     下面我们分块详细学习 QMenu 的功能函数。<br>
-    ①构造函数<br>
+    （1）构造函数<br>
     <div class="code">QMenu(QWidget * parent = 0)<br>
       QMenu(const QString &amp; title, QWidget * parent = 0)<br>
       ~QMenu()</div>
@@ -914,7 +917,7 @@
     第二个构造函数带有标题文本，就是该菜单的标题，如“文件”菜单、“编辑”菜单等标题字样。<br>
     第三个是析构函数。<br>
     <br>
-    ②菜单访问函数<br>
+    （2）菜单访问函数<br>
     每个菜单都有自己特殊的标题动作，例如前面截图的“文件”菜单，“文件”字样是菜单的标题，这个标题也是一个特殊动作对象，可以用下面函数获取菜单特 殊的标题动
     作：<br>
     <div class="code">QAction *&nbsp;&nbsp; &nbsp;menuAction() const</div>
@@ -936,7 +939,7 @@
     false，不显示所属动作的工具提示，因为大部分动作的工具提示和动作文本内容一样，如果确实设置了详细的工具提示信息，可以设置开启动作工具提示信息的显示。
     toolTipsVisible 属性是总控开关，菜单下属动作的工具提示信息要么全显示，要么全都隐藏。<br>
     <br>
-    ③添加动作条目函数<br>
+    （3）添加动作条目函数<br>
     添加动作条目有多个重载函数，如下所示：<br>
     <div class="code">QAction *&nbsp;&nbsp; &nbsp;addAction(const QString &amp;
       text)<br>
@@ -970,7 +973,7 @@
     空值或者不存在的错误值，那么新动作列表添加到菜单原有动作列表的末尾。<br>
     上述添加动作和插入动作函数，都会把新的动作归属权移交给菜单，由菜单管理。<br>
     <br>
-    ④添加子菜单条目函数<br>
+    （4）添加子菜单条目函数<br>
     对于包含子菜单的动作条目，QMenu 也有快捷添加函数：<br>
     <div class="code">QMenu *&nbsp;&nbsp; &nbsp;addMenu(const QString &amp;
       title)<br>
@@ -987,7 +990,7 @@
     该函数将新子菜单插入到 before 动作之前，并返回子菜单标题动作。如果 before 为空值或不存在的错误值，子菜单添加到菜单原有动作列表的末尾。<br>
     上述添加菜单和插入菜单函数，都会把新的子菜单归属权移交给本级菜单，由本级菜单管理。<br>
     <br>
-    ⑤添加分隔符条目函数<br>
+    （5）添加分隔符条目函数<br>
     <div class="code">QAction *&nbsp;&nbsp; &nbsp;addSeparator()<br>
       QAction *&nbsp;&nbsp;&nbsp; insertSeparator(QAction * before)</div>
     addSeparator() 函数是在菜单现有动作列表末尾添加分隔符动作，insertSeparator() 函数是在指定 before
@@ -1020,7 +1023,7 @@
     如果菜单两个分隔符中间有几个普通动作，把两个分隔符中间的普通动作都设置为隐藏，那么两个分隔符就相连了，这时候两个相邻分隔符也会折叠为一个。<br>
     这种设计是为了界面美观，如果连着显示几条横线分隔符，不好看。<br>
     <br>
-    ⑥条目访问和删除条目函数<br>
+    （6）条目访问和删除条目函数<br>
     获取菜单下属的所有动作（直接下属，不包括子菜单内的孙子节点），使用下面函数：<br>
     <div class="code">QList&lt;QAction *&gt; QWidget::​actions() const</div>
     这个函数是从基类继承的，返回的列表可能为空，注意判断返回值。<br>
@@ -1059,7 +1062,7 @@
     “默认动作”根据当前 QStyle 显示风格调整外观，可能有外观明显的提示（如字体加粗显示），也可能看不出来。按照 Qt 帮助文档说明，“默认动作”与拖
     拽动作相关，拖入一个对象投递给菜单时，执行该菜单的默认动作。（注：实际测试时，默认动作就一个视觉外观的字体加粗，没发现其他功能。）<br>
     <br>
-    ⑦可撕下菜单及其他特殊函数<br>
+    （7）可撕下菜单及其他特殊函数<br>
     Qt
     提供了一种可撕下菜单，可撕下菜单是一种顶级的窗口，该窗口是一个菜单副本，像工具栏一样可以常态显示和移动。对于需要经常操作的菜单项功能可以使用可撕下菜单，并长期显
     示在程序界面。使用下面函数可以设置可撕下菜单的特性：<br>
@@ -1085,7 +1088,7 @@
     setAsDockMenu() 是将菜单设置为 Mac OS X 系统的停靠菜单，通过应用程序的停靠图标点击实现停靠。<br>
     toNSMenu() 是返回菜单对应的 Mac OS X 系统本地化的 NSMenu&nbsp; 菜单指针。<br>
     <br>
-    ⑧信号<br>
+    （8）信号<br>
     QMenu 本级有 4 个信号：<br>
     <div class="code">void&nbsp;&nbsp; &nbsp;aboutToHide()<br>
       void&nbsp;&nbsp;&nbsp; aboutToShow()<br>
@@ -1102,7 +1105,7 @@
     关联菜单的 triggered(action) 信号要注意，一般只处理直接子节点的动作点击，孙子节点的动作点击要做好判断，子节点、孙子节点都触发
     triggered(action) 信号，要区分开来，避免混淆。<br>
     <br>
-    ⑨弹出菜单函数<br>
+    （9）弹出菜单函数<br>
     菜单有如下弹出显示的函数：<br>
     <div class="code">void&nbsp;&nbsp; &nbsp;popup(const QPoint &amp; p, QAction
       * atAction = 0)<br>
@@ -1178,12 +1181,12 @@
     设置默认动作，右侧软按键可以用于访问菜单栏。Windows CE 系统上不支持 hovered() 信号，其菜单标题也没有图标。<br>
     Mac OS X 系统、 Windows CE 系统都是相对比较小众的，这些系统的独有菜单栏特性建议查询 Qt 帮助文档。下面我们介绍 QMenuBar
     功能函数。<br>
-    ①构造函数<br>
+    （1）构造函数<br>
     <div class="code">QMenuBar(QWidget * parent = 0)<br>
       ~QMenuBar()</div>
     构造函数带有父窗口指针，除了使用构造函数创建，QMainWindow::​menuBar() 函数在没有菜单栏时也会自动创建自己的菜单栏。<br>
     <br>
-    ②访问函数<br>
+    （2）访问函数<br>
     <div class="code">QAction *&nbsp;&nbsp; &nbsp;actionAt(const QPoint &amp;
       pt) const</div>
     actionAt() 函数根据菜单栏内部的坐标 pt 查询该位置的动作对象，如果查不到就返回 NULL。如果该位置是一个分隔符动作，那么也返回
@@ -1198,7 +1201,7 @@
       void&nbsp;&nbsp;&nbsp; setActiveAction(QAction * act)&nbsp; //设置高亮显示动作</div>
     如果没有高亮显示的动作，那么 activeAction() 返回 NULL。<br>
     <br>
-    ③添加和删除动作函数<br>
+    （3）添加和删除动作函数<br>
     <div class="code">QAction *&nbsp;&nbsp; &nbsp;addAction(const QString &amp;
       text)<br>
       QAction *&nbsp;&nbsp;&nbsp; addAction(const QString &amp; text, const
@@ -1222,7 +1225,7 @@
     注意对于 OS X 系统，合并给系统菜单栏的菜单条目不会被 clear()
     函数删除，确有需要删除系统菜单栏条目的情况，自己手动删除归属于系统菜单栏的菜单条目。<br>
     <br>
-    ④添加菜单函数<br>
+    （4）添加菜单函数<br>
     菜单栏除了添加菜单的标题动作实现添加菜单对象，还有如下快捷函数实现添加菜单：<br>
     <div class="code">QAction *&nbsp;&nbsp; &nbsp;addMenu(QMenu * menu)<br>
       QMenu *&nbsp;&nbsp;&nbsp; addMenu(const QString &amp; title)<br>
@@ -1243,7 +1246,7 @@
     获取所有动作列表，针对每个直属动作，调用 action-&gt;menu() 函数，获取标题动作对应的菜单。<br>
     如果&nbsp; action-&gt;menu() 返回值非空，说明该动作包含菜单；如果返回值为 NULL，说明该动作不是带菜单的标题动作。<br>
     <br>
-    ⑤Mac OS X 系统、Windows CE 系统特殊函数<br>
+    （5）Mac OS X 系统、Windows CE 系统特殊函数<br>
     针对 Mac OS X 系统、Windows CE 系统，Qt 菜单是本地系统菜单栏的封装，可以用下面函数判断是不是本地化菜单栏：<br>
     <div class="code">bool&nbsp;&nbsp; &nbsp;isNativeMenuBar() const&nbsp;
       //判断是否为本地化菜单栏<br>
@@ -1265,7 +1268,7 @@
       void&nbsp;&nbsp;&nbsp; setDefaultAction(QAction * act)&nbsp; //设置默认动作</div>
     Windows CE 系统有两个软按键，左侧软按键对应默认动作，右侧软按键对应菜单，目前仅在该系统支持设置默认动作。<br>
     <br>
-    ⑥信号和槽函数<br>
+    （6）信号和槽函数<br>
     菜单栏本级由2个信号：<br>
     <div class="code">void&nbsp;&nbsp; &nbsp;hovered(QAction * action)&nbsp;
       //鼠标悬停在动作上触发<br>
@@ -1276,7 +1279,7 @@
     <div class="code">virtual void&nbsp;&nbsp; &nbsp;setVisible(bool visible)</div>
     该函数控制整个菜单栏的显示或隐藏。<br>
     <br>
-    ⑦其他功能函数<br>
+    （7）其他功能函数<br>
     菜单栏角落控件可以定制，按如下函数设置：<br>
     <div class="code">void&nbsp;&nbsp; &nbsp;setCornerWidget(QWidget * widget,
       Qt::Corner corner = Qt::TopRightCorner)<br>

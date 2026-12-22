@@ -2,10 +2,10 @@
 <html>
   <head>
     <meta content="text/html; charset=UTF-8" http-equiv="content-type">
-    <title>ch12-03</title>    
-	<link href="css/style.css" rel="stylesheet" type="text/css" />
-	<link rel="stylesheet" href="thumbnailviewer.css" type="text/css" />
-	<script src="thumbnailviewer.js" type="text/javascript">
+    <title>ch12-03</title>
+    <link href="css/style.css" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="thumbnailviewer.css" type="text/css">
+    <script src="thumbnailviewer.js" type="text/javascript">
 
 /***********************************************
 * Image Thumbnail Viewer Script- © Dynamic Drive (www.dynamicdrive.com)
@@ -14,33 +14,231 @@
 ***********************************************/
 
 </script> </head>
-  
-
-<div class="os1">12.3 停靠窗口</div>
-<br />
-本节介绍主窗口的停靠窗口组件，并为看图示例添加多个停靠窗口功能代码。
-<br />
-
-<br />
-<div class="os2">12.3.1 停靠窗口 QDockWidget  </div>
-<br />
-<br />
-<div class="os2">12.3.2 多个停靠窗口功能设计</div>
-<br />
-<br />
-
-
-<br />
-<br />
-<br />
-
-<table style="text-align: left; width: 100%;" border="0" cellpadding="2" cellspacing="2">
-	<tbody>
-	<tr>
-		<td style="width: 40%;"><div style="text-align: center;"><a href="ch12-02.htm"><img class="pic" style="width: 32px; height: 32px;" alt="prev" src="images/pics/prev.png" /></a></div></td>
-		<td style="width: 20%;"><div style="text-align: center;"><a href="contents.htm"><img class="pic" style="width: 32px; height: 32px;" alt="contents" src="images/pics/contents.png" /></a></div></td>
-		<td style="width: 40%;"><div style="text-align: center;"><a href="ch12-04.htm"><img class="pic" style="width: 32px; height: 32px;" alt="next" src="images/pics/next.png" /></a></div></td>
-	</tr>
-</tbody>
-</table>
+  <body>
+    <div class="os1">12.3 停靠窗口</div>
+    <br>
+    本节介绍主窗口的停靠窗口组件，并为看图示例添加多个停靠窗口功能代码。 <br>
+    <br>
+    <div class="os2">12.3.1 停靠窗口 QDockWidget </div>
+    <br>
+    前面 12.1.1 节介绍了主窗口类中关于停靠窗口的功能函数，本节详细介绍 QDockWidget 自身的功能函数。QDockWidget
+    停靠窗口通常停靠显示在主窗口的中间圈层，最内层是中央部件，外层是工具栏停靠区域，如下图所示：<br>
+    <center> <img src="images/ch12/qdockwidget.png" alt="qdockwidget"></center>
+    停靠窗口的可停靠区域四角由主窗口程序控制，见 12.1.1 节 setCorner() 函数。<br>
+    主窗口的工具栏主要是为了动作对象定制，是简单的工具按钮，并且一般只显示图标。<br>
+    如果需要显示更丰富的内容、开展较为复杂的操作，那么使用停靠窗口就是最合适的选择。<br>
+    停靠窗口带有窗口标题栏，标题栏有标题文本、浮动按钮和关闭按钮，根据停靠窗口的状态，标题栏自动显示或隐藏浮动按钮。在主窗口的工具栏或停靠窗口区域右击，在右
+    键菜单可以控制工具栏和停靠窗口的显示或隐藏。停靠窗口标题栏的外观由程序使用的 style() 决定，标题栏显示默认是比普通子窗口小巧一些。<br>
+    QDockWidget 是对其内部的 widget() 部件的套壳，普通的窗口可以通过 QDockWidget::​setWidget(QWidget
+    * widget) 函数设置为停靠窗口，普通子窗口简单套壳就成了停靠窗口。<br>
+    实际开发时，可以新建普通子窗口，然后将子窗口设置给 QDockWidget 对象，套壳实现停靠窗口；<br>
+    对于QtCreator、Qt 设计师，也可以直接创建 QDockWidget 停靠窗口，里面有默认新建的 widget()
+    部件，然后正常编辑停靠窗口内部的套壳部件即可。<br>
+    注意如果要设置停靠窗口的尺寸提示、最小尺寸、最大尺寸等限定策略，必须通过内部 widget() 部件对应的的函数设置，例如
+    setMinimumSize()、setMaximumSize()、setSizePolicy() ，QDockWidget
+    本身就是套壳，它自身的尺寸限定、尺寸策略不生效，要设置内部 widget() 的尺寸限定、尺寸策略。处于停靠状态的 QDockWidget
+    没有普通窗口的边框框架，并且标题栏更小巧。<br>
+    下面详细学习停靠窗口的功能函数。<br>
+    （1）构造函数<br>
+    <div class="code">QDockWidget(const QString &amp; title, QWidget * parent =
+      0, Qt::WindowFlags flags = 0)<br>
+      QDockWidget(QWidget * parent = 0, Qt::WindowFlags flags = 0)<br>
+      ~QDockWidget()</div>
+    第一个构造函数有三个参数，title 是标题栏文本，parent 是父窗口指针，一般是主窗口，flags 是窗口标志位，标志位一般用默认的。title
+    不仅显示在停靠窗口标题栏，主窗口右键菜单项也使用该文本作为菜单项，控制该停靠窗口显示或隐藏。<br>
+    第二个构造函数参数少了 title 文本，其他参数一样。<br>
+    QDockWidget 对象构造时，默认是停靠在主窗口左侧区域。<br>
+    <br>
+    （2）停靠功能相关函数<br>
+    通过下面 allowedAreas 属性函数设置允许停靠区域，或者读取允许停靠区域：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;setAllowedAreas(Qt::DockWidgetAreas
+      areas)<br>
+      Qt::DockWidgetAreas&nbsp;&nbsp;&nbsp; allowedAreas() const</div>
+    默认允许停靠所有区域 Qt::AllDockWidgetAreas 。<br>
+    也可以使用下面函数测试参数指定的区域是否允许停靠：<br>
+    <div class="code">bool&nbsp;&nbsp; &nbsp;isAreaAllowed(Qt::DockWidgetArea
+      area) const</div>
+    Qt::DockWidgetAreas 枚举常量如下表所示：<br>
+    <br>
+    <table class="tabel">
+      <tbody>
+        <tr class="d1">
+          <td style="width: 200px;"><b>枚举常量</b></td>
+          <td style="width: 100px;"><b>数值</b></td>
+          <td><b>描述</b></td>
+        </tr>
+        <tr>
+          <td> Qt::LeftDockWidgetArea </td>
+          <td> 0x1 </td>
+          <td> 左侧停靠区域 </td>
+        </tr>
+        <tr class="d1">
+          <td> Qt::RightDockWidgetArea </td>
+          <td> 0x2 </td>
+          <td> 右侧停靠区域 </td>
+        </tr>
+        <tr>
+          <td> Qt::TopDockWidgetArea </td>
+          <td> 0x4 </td>
+          <td> 顶部停靠区域 </td>
+        </tr>
+        <tr class="d1">
+          <td> Qt::BottomDockWidgetArea </td>
+          <td> 0x8 </td>
+          <td> 底部停靠区域 </td>
+        </tr>
+        <tr>
+          <td> Qt::AllDockWidgetAreas </td>
+          <td> DockWidgetArea_Mask </td>
+          <td> 所有停靠区域 </td>
+        </tr>
+        <tr class="d1">
+          <td> Qt::NoDockWidgetArea </td>
+          <td> 0 </td>
+          <td> 没有停靠区域 </td>
+        </tr>
+      </tbody>
+    </table>
+    <br>
+    DockWidgetArea_Mask = 0xf，Qt::AllDockWidgetAreas 也一样，代表所有停靠区域。<br>
+    多个停靠区域常量用位或 | 运算符结合一起启用允许停靠区域。<br>
+    <br>
+    停靠窗口还有如下 features 属性读写函数，控制停靠窗口的特征：<br>
+    <div class="code">DockWidgetFeatures&nbsp;&nbsp; &nbsp;features() const<br>
+      void&nbsp;&nbsp;&nbsp; setFeatures(DockWidgetFeatures features)</div>
+    QDockWidget::DockWidgetFeatures 主要有以下内容：<br>
+    <br>
+    <table class="tabel">
+      <tbody>
+        <tr class="d1">
+          <td style="width: 200px;"><b>枚举常量</b></td>
+          <td style="width: 100px;"><b>数值</b></td>
+          <td><b>描述</b></td>
+        </tr>
+        <tr>
+          <td> QDockWidget::DockWidgetClosable </td>
+          <td> 0x01 </td>
+          <td> 停靠窗口可以被关闭，标题栏带有关闭按钮 </td>
+        </tr>
+        <tr class="d1">
+          <td> QDockWidget::DockWidgetMovable </td>
+          <td> 0x02 </td>
+          <td> 用户可以拖动停靠窗口在多个停靠区域内移动 </td>
+        </tr>
+        <tr>
+          <td> QDockWidget::DockWidgetFloatable </td>
+          <td> 0x04 </td>
+          <td> 允许停靠窗口脱离主窗口悬浮，成为浮动的独立子窗口 </td>
+        </tr>
+        <tr class="d1">
+          <td> QDockWidget::DockWidgetVerticalTitleBar </td>
+          <td> 0x08 </td>
+          <td> 停靠窗口标题栏显示在左侧，呈现竖条形，会额外占用主窗口的垂直显示空间。 </td>
+        </tr>
+        <tr>
+          <td> QDockWidget::AllDockWidgetFeatures </td>
+          <td> DockWidgetClosable | DockWidgetMovable | DockWidgetFloatable </td>
+          <td> 启用所有特征，就是可关闭、可移动、可悬浮，由于后续 Qt 版本可能添加新特性， 这个 AllDockWidgetFeatures
+            标记为弃用，尽量不要使用这个常量。如果需要用到多个特征，就用位或 | 把多个特征组合起来使用 </td>
+        </tr>
+        <tr class="d1">
+          <td> QDockWidget::NoDockWidgetFeatures </td>
+          <td> 0x00 </td>
+          <td> 没有特征，就是禁用特征，停靠窗口不能关闭、不能移动、不能悬浮。 </td>
+        </tr>
+      </tbody>
+    </table>
+    <br>
+    如果希望多个特征同时启用，就是用位或 | 运算符组合起来使用。AllDockWidgetFeatures
+    已经标记为弃用，代码中不要使用这个特征常量，直接用位或 | 运算符同时开启 DockWidgetClosable | DockWidgetMovable
+    | DockWidgetFloatable 三个特征即可。<br>
+    停靠窗口默认的特征就是&nbsp; DockWidgetClosable、DockWidgetMovable 和 DockWidgetFloatable
+    同时启用。<br>
+    可以通过函数获取停靠窗口当前的悬浮状态，也可以控制是否进入悬浮状态，使用 floating 属性函数：<br>
+    <div class="code">bool&nbsp;&nbsp; &nbsp;isFloating() const<br>
+      void&nbsp;&nbsp;&nbsp; setFloating(bool floating)</div>
+    setFloating(true) 就是设置停靠窗口脱离主窗口，成为独立的悬浮子窗口；setFloating(false)
+    就是重新嵌入主窗口的停靠区域内。<br>
+    <br>
+    （3）标题栏设置、内部套壳部件设置<br>
+    标题栏文本通过 windowTitle 属性进行读写：<br>
+    <div class="code">QString&nbsp;&nbsp; &nbsp;windowTitle() const<br>
+      void&nbsp;&nbsp;&nbsp; setWindowTitle(const QString &amp;)</div>
+    标题栏文本除了在停靠窗口标题栏使用，也出现在主窗口右键菜单中，作为控制该停靠窗口显示或隐藏的菜单项。这个控制停靠窗口显示或隐藏的菜单项动作，使用下面函数
+    获取：<br>
+    <div class="code">QAction *&nbsp;&nbsp; &nbsp;toggleViewAction() const</div>
+    <br>
+    停靠窗口的标题栏还可以使用定制控件，通过下面函数设置、读取：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;setTitleBarWidget(QWidget *
+      widget)&nbsp; //设置标题栏控件<br>
+      QWidget *&nbsp;&nbsp;&nbsp; titleBarWidget() const&nbsp; //获取标题栏控件</div>
+    setTitleBarWidget() 的参数如果为
+    NULL，就是使用停靠窗口默认的标题栏。一般都是用默认的标题栏，很少见到自定义标题栏控件的停靠窗口。如果要自定义标题栏控件，请仔细阅读
+    QDockWidget::​setTitleBarWidget(QWidget * widget) 函数的帮助文档。<br>
+    <br>
+    停靠窗口内部的套壳部件是唯一的，使用下面函数读取、设置：<br>
+    <div class="code">QWidget *&nbsp;&nbsp; &nbsp;widget() const<br>
+      void&nbsp;&nbsp;&nbsp; setWidget(QWidget * widget)</div>
+    如果在停靠窗口显示之后，重新设置了套壳部件，那么要手动调用套壳部件的 show() 函数以显示内部套壳部件。<br>
+    注意在调用 setWidget(widget) 函数之前，要设置好 widget 部件的布局器，如果没有设置布局器，widget 也不显示。<br>
+    <br>
+    （4）信号<br>
+    停靠窗口 allowedAreas、features、windowTitle、floating 属性设置后发出变动信号：<br>
+    <div class="code">void&nbsp;&nbsp;
+      &nbsp;allowedAreasChanged(Qt::DockWidgetAreas allowedAreas)&nbsp;
+      //allowedAreas 属性变动<br>
+      void&nbsp;&nbsp;&nbsp; featuresChanged(QDockWidget::DockWidgetFeatures
+      features)&nbsp; //features 属性变动<br>
+      void&nbsp;&nbsp;&nbsp; windowTitleChanged(const QString &amp; title)&nbsp;
+      //windowTitle 属性变动<br>
+      void&nbsp;&nbsp;&nbsp; topLevelChanged(bool topLevel)&nbsp; //floating
+      属性变动</div>
+    floating 如果变为 true 悬浮状态，topLevelChanged() 参数对应 true，如果变回嵌入状态就是 false。<br>
+    如果停靠窗口从一个停靠区域移动到另一个停靠区域，或在同一个停靠区域内停靠位置变化（同一区域多个停靠窗口位置调整变化），触发下面信号：<br>
+    <div class="code">void&nbsp;&nbsp;
+      &nbsp;dockLocationChanged(Qt::DockWidgetArea area)</div>
+    无论是通过代码调整停靠窗口位置，还是用户拖动停靠位置，都会触发 dockLocationChanged() 信号。<br>
+    停靠窗口本身的显示或隐藏，会触发下面信号：<br>
+    <div class="code">void&nbsp;&nbsp; &nbsp;visibilityChanged(bool visible)</div>
+    visibilityChanged() 参数为 true 代表变为显示，false
+    代表变为隐藏。如果多个停靠窗口组成一个标签页，那么该停靠窗口标签页被选中显示出来也触发
+    visibilityChanged(true)；如果用户点击其他标签页，该标签页变为未选中，从显示变为隐藏，触发
+    visibilityChanged(false)。<br>
+    <br>
+    <div class="os2">12.3.2 多个停靠窗口功能设计</div>
+    <br>
+    我们计划为看图示例添加多个停靠窗口：<br>
+    ①文件属性窗口：查看文件详细路径文件名，文件大小，最后修改时间，图片附带字符串信息等。<br>
+    ②缩略图窗口：对于大图，显示一个较小的缩略图，方便显示图片概览，以弥补滚动区域只能显示局部的缺点。<br>
+    ③缩放尺寸窗口：Edit
+    菜单有简单的缩放功能，但不能指定图片缩放后具体尺寸，我们通过缩放尺寸窗口，实现更为详细的功能，指定缩放尺寸大小，并可以勾选是否保持宽高比例。<br>
+    ④DPI 设置窗口：DPI 就是 Dots Per Inch，每英寸点数，Windows 画图常用 96 DPI 显示绘图，而证件照经常使用 300
+    DPI 显示人像细节，QImage 提供 ​setDotsPerMeterX(int x)、​setDotsPerMeterY(int y)
+    设置水平和垂直方向每米的点数，我们做英尺到米的单位换算，间接设置 DPI。<br>
+    文件属性窗口、缩略图窗口是只读的，我们规划放在主窗口左边停靠，缩放尺寸窗口、DPI 设置窗口是改变图片内容的，我们放在右边停靠。<br>
+    多个停靠窗口和主窗口使用信号和槽函数进行通信。<br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <table style="text-align: left; width: 100%;" border="0" cellpadding="2" cellspacing="2">
+      <tbody>
+        <tr>
+          <td style="width: 40%;">
+            <div style="text-align: center;"><a href="ch12-02.htm"><img class="pic"
+                  style="width: 32px; height: 32px;" alt="prev" src="images/pics/prev.png"></a></div>
+          </td>
+          <td style="width: 20%;">
+            <div style="text-align: center;"><a href="contents.htm"><img class="pic"
+                  style="width: 32px; height: 32px;" alt="contents" src="images/pics/contents.png"></a></div>
+          </td>
+          <td style="width: 40%;">
+            <div style="text-align: center;"><a href="ch12-04.htm"><img class="pic"
+                  style="width: 32px; height: 32px;" alt="next" src="images/pics/next.png"></a></div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
 </html>
